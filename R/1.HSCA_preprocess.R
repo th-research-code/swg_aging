@@ -14,7 +14,7 @@ library(clusterProfiler)
 library(tidyverse)
 library(tibble)
 
-HSCA_extended <- readRDS("data/HSCA_extended.rds")
+HSCA_extended <- readRDS("E:/scRNA-seq/Liver_Aging/R_inwin/sweatgland/HSCA_extended.rds")
 Idents(HSCA_extended)<-HSCA_extended$inherited_celltype_lvl_2
 sg<-subset(HSCA_extended,ident=c("Eccrine sweat Gland"))
 rm(HSCA_extended)
@@ -49,5 +49,3 @@ meta_filled <- meta %>%
   column_to_rownames(var = "cell_id")
 
 sg@meta.data <- meta_filled
-
-saveRDS(sg,file="1.hsca_sg.RDS")

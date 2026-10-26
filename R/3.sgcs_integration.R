@@ -14,9 +14,6 @@ library(clusterProfiler)
 library(tidyverse)
 library(tibble)
 
-#Load Data
-sg <- readRDS("results/1.hsca_sg.rds")
-sg2 <- readRDS("results/2.3.kyotouData_sg_addCelltype.RDS")
 
 #AddMetaData
 sg2@meta.data$age_years <- dplyr::case_when(
@@ -75,7 +72,7 @@ sg2@meta.data$inherited_celltype_lvl_4 <- dplyr::case_when(
   sg2@meta.data$annotation3 == "ESG_Secretory_Clear_cells" ~ "Clear cell 1",
   sg2@meta.data$annotation3 == "ESG_Secretory_Dark_cells" ~ "Dark cell",
   sg2@meta.data$annotation3 == "ESG_S100P+_Duct_luminal_cells" ~ "S100P+ luminal",
-  sg2@meta.data$annotation3 == "ESG_S100P-_Duct_luminal_cells" ~ "S100P- luminal",
+  sg2@meta.data$annotation3 == "Keratino_Duct_luminal_cells" ~ "Keratino_Duct_luminal",
   sg2@meta.data$annotation3 == "ESG_Duct_basal_cells" ~ "Basal luminal",
   TRUE ~ NA_character_
 )
@@ -85,7 +82,7 @@ sg2@meta.data$celltype_lvl_4 <- dplyr::case_when(
   sg2@meta.data$annotation3 == "ESG_Secretory_Clear_cells" ~ "Clear cell 1",
   sg2@meta.data$annotation3 == "ESG_Secretory_Dark_cells" ~ "Dark cell",
   sg2@meta.data$annotation3 == "ESG_S100P+_Duct_luminal_cells" ~ "S100P+ luminal",
-  sg2@meta.data$annotation3 == "ESG_S100P-_Duct_luminal_cells" ~ "S100P- luminal",
+  sg2@meta.data$annotation3 == "Keratino_Duct_luminal_cells" ~ "Keratino_Duct_luminal",
   sg2@meta.data$annotation3 == "ESG_Duct_basal_cells" ~ "Basal luminal",
   TRUE ~ NA_character_
 )
@@ -145,9 +142,10 @@ wsg <- FindNeighbors(wsg, reduction = "integrated.cca", dims = 1:30)
 wsg <- FindClusters(wsg, resolution = 0.2)
 wsg <- RunUMAP(wsg, dims = 1:30, reduction = "integrated.cca")
 
-
+#QC
 DimPlot(wsg,reduction="umap",group.by="celltype_lvl_4")
 
+sg_merge <- subset(sg_merge, subset = nFeature_RNA > 200 &  percent.mt < 25 & percent.mt > 0)
 
 
 saveRDS(wsg,file = "4.whole_sg_cell.RDS")
@@ -223,9 +221,9 @@ wsg$sg_celltype <- dplyr::case_when(
 
 
 
-#subset ESG cells
+#Keratino_Duct_luminal_cells remove
 Idents(wsg)<-wsg$celltype_lvl_4
-cells_remove <- WhichCells(wsg, idents = c("S100P- luminal"))
+cells_remove <- WhichCells(wsg, idents = c("Keratino_Duct_luminal"))
 wsg <- subset(wsg, cells = setdiff(colnames(wsg), cells_remove))
 wsg <- FindNeighbors(wsg, reduction = "integrated.cca", dims = 1:30)
 wsg <- FindClusters(wsg, resolution = 0.2)
@@ -334,3 +332,8 @@ coil<-subset(wsg, idents=c("Myoepithelial","Dark cell", "Clear cell"))
 
 #myoepithelial cell subset
 myo<-subset(wsg, idents=c("Myoepithelial"))
+
+
+
+
+
